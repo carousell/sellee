@@ -298,8 +298,8 @@ def test_the_default_config_builds_pages_on_heysellee_and_still_accepts_the_olde
         api_key="k",
         web_base_url=cfg.carousell_ai_web_base_url,
     )
-    assert client.item_policy_url() == "https://heysellee.com/item-policy"
-    assert client.listing_url("L1") == "https://heysellee.com/listing/L1"
+    assert client.item_policy_url() == "https://www.heysellee.com/item-policy"
+    assert client.listing_url("L1") == "https://www.heysellee.com/listing/L1"
     client.verify_listing_url("https://www.carousell.ai/listing/1-lamp")
     client.verify_listing_url("https://www.sellee.ai/listing/1-lamp")
 

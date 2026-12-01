@@ -30,7 +30,7 @@ def test_missing_file_yields_all_defaults(xdg_tmp) -> None:
     assert cfg.tick_interval_sec == 5.0
     assert cfg.routine_events_retention_hours == 24
     assert cfg.carousell_ai_api_base == "https://api.heysellee.com"
-    assert cfg.carousell_ai_web_base_url == "https://heysellee.com"
+    assert cfg.carousell_ai_web_base_url == "https://www.heysellee.com"
 
 
 def test_values_are_read_from_the_config_path(xdg_tmp) -> None:
@@ -400,8 +400,8 @@ def test_fast_pacing_with_an_end_time_loads(xdg_tmp) -> None:
 def test_a_production_web_base_accepts_every_production_base(web_base) -> None:
     assert accepted_web_bases(web_base) == PRODUCTION_WEB_BASES
     assert PRODUCTION_WEB_BASES == (
-        "https://heysellee.com",
         "https://www.heysellee.com",
+        "https://heysellee.com",
         "https://www.sellee.ai",
         "https://www.carousell.ai",
     )
@@ -425,8 +425,8 @@ def test_any_other_web_base_accepts_only_itself(web_base, expected) -> None:
 
 def test_checkout_bases_are_the_checkout_page_on_each_accepted_base() -> None:
     assert checkout_bases("https://www.carousell.ai") == (
-        "https://heysellee.com/checkout",
         "https://www.heysellee.com/checkout",
+        "https://heysellee.com/checkout",
         "https://www.sellee.ai/checkout",
         "https://www.carousell.ai/checkout",
     )

@@ -10,8 +10,9 @@ subdomain of it, so facebook.com.scam.site and carousell-pay.net both fail. The 
 recognises the single inbound link the agent may open — a genuine Sellee checkout link —
 keyed on the config-derived checkout bases, rejecting every lookalike (userinfo tricks,
 subdomains, punycode, wrong scheme/port/path). In production there are three:
-heysellee.com/checkout, www.sellee.ai/checkout and www.carousell.ai/checkout, because links on the
-older hosts are still accepted until they retire. Anywhere else the configured base is the only one.
+www.heysellee.com/checkout, www.sellee.ai/checkout and www.carousell.ai/checkout, because
+links on the older hosts are still accepted until they retire. Anywhere else the configured
+base is the only one.
 
 Network-free by construction: URLs are parsed with pure string ops, never urllib — an engine must
 never be able to open a socket.
@@ -186,7 +187,7 @@ def defang(raw: str) -> str:
 
 
 def checkout_base_parts(checkout_base: str) -> UrlParts:
-    """Parse the config-derived checkout base (e.g. https://heysellee.com/checkout)."""
+    """Parse the config-derived checkout base (e.g. https://www.heysellee.com/checkout)."""
     return parse_url(checkout_base)
 
 

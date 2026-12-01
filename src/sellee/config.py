@@ -54,11 +54,11 @@ POLICED_PAGES_PER_HOUR_CEILING = 60
 POLICED_PAGES_PER_DAY_CEILING = 400
 
 
-# Production's web bases. heysellee.com is the site (www. serves it too); links on
+# Production's web bases. www.heysellee.com is the site (the apex redirects to it); links on
 # www.sellee.ai and www.carousell.ai are still accepted. Remove an entry when its host retires.
 PRODUCTION_WEB_BASES = (
-    "https://heysellee.com",
     "https://www.heysellee.com",
+    "https://heysellee.com",
     "https://www.sellee.ai",
     "https://www.carousell.ai",
 )
@@ -111,7 +111,7 @@ class Config:
     # inherits, which is right when it is started from a shell.
     node_bin_dir: str | None = None
     carousell_ai_api_base: str = "https://api.heysellee.com"
-    carousell_ai_web_base_url: str = "https://heysellee.com"
+    carousell_ai_web_base_url: str = "https://www.heysellee.com"
     # The Telegram Bot API base. Overridable so the channel tests point the real transport at a
     # local fake server; production uses the default.
     telegram_api_base: str = "https://api.telegram.org"
