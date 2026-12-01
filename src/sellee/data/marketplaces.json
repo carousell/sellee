@@ -69,6 +69,7 @@
         "*": "www.sellee.ai"
       },
       "also_hosts": [
+        "www.heysellee.com",
         "www.carousell.ai"
       ],
       "connector": {
