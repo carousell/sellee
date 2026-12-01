@@ -231,6 +231,7 @@ def test_the_page_is_given_every_checkout_base(bus, store, enabled, xdg_tmp):
         server.stop()
     assert status == 200
     assert json.loads(raw)["checkout_bases"] == [
+        "https://heysellee.com/checkout",
         "https://www.sellee.ai/checkout",
         "https://www.carousell.ai/checkout",
     ]

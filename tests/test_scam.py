@@ -40,7 +40,11 @@ from sellee.tools.registry import (
     tools_for_tier,
 )
 
-BASES = ("https://www.carousell.ai/checkout", "https://www.sellee.ai/checkout")
+BASES = (
+    "https://heysellee.com/checkout",
+    "https://www.sellee.ai/checkout",
+    "https://www.carousell.ai/checkout",
+)
 
 
 def _allowlist():
@@ -109,6 +113,7 @@ def test_lookalike_checkout_flags_scam() -> None:
 
 def test_checkout_links_on_either_production_host_are_not_off_platform() -> None:
     for url in (
+        "https://heysellee.com/checkout/abc123",
         "https://www.carousell.ai/checkout/abc123",
         "https://www.sellee.ai/checkout/abc123",
     ):

@@ -54,13 +54,17 @@ POLICED_PAGES_PER_HOUR_CEILING = 60
 POLICED_PAGES_PER_DAY_CEILING = 400
 
 
-# Production's web bases. www.sellee.ai is the site; links on www.carousell.ai are still accepted.
-# Remove the carousell.ai entry when the carousell.ai hosts retire.
-PRODUCTION_WEB_BASES = ("https://www.sellee.ai", "https://www.carousell.ai")
+# Production's web bases. heysellee.com is the site; links on www.sellee.ai and www.carousell.ai
+# are still accepted. Remove an entry when its host retires.
+PRODUCTION_WEB_BASES = (
+    "https://heysellee.com",
+    "https://www.sellee.ai",
+    "https://www.carousell.ai",
+)
 
 
 def accepted_web_bases(web_base: str) -> tuple[str, ...]:
-    """The web bases a Sellee link may sit under: both production bases when `web_base` is
+    """The web bases a Sellee link may sit under: every production base when `web_base` is
     one of them, else `web_base` alone. A staging or local base matches only itself."""
     base = web_base.rstrip("/")
     if base.lower() in PRODUCTION_WEB_BASES:
@@ -105,8 +109,8 @@ class Config:
     # PATH of the job the supervisor installs. Null means the daemon relies on whatever PATH it
     # inherits, which is right when it is started from a shell.
     node_bin_dir: str | None = None
-    carousell_ai_api_base: str = "https://api.sellee.ai"
-    carousell_ai_web_base_url: str = "https://www.sellee.ai"
+    carousell_ai_api_base: str = "https://api.heysellee.com"
+    carousell_ai_web_base_url: str = "https://heysellee.com"
     # The Telegram Bot API base. Overridable so the channel tests point the real transport at a
     # local fake server; production uses the default.
     telegram_api_base: str = "https://api.telegram.org"

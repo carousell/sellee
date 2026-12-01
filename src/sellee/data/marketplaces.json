@@ -62,13 +62,14 @@
       "display_name": "Sellee",
       "listing_flow": "listing-flow",
       "listing_url": {
-        "host": "www.sellee.ai",
+        "host": "heysellee.com",
         "path": "/listing/"
       },
       "domains": {
-        "*": "www.sellee.ai"
+        "*": "heysellee.com"
       },
       "also_hosts": [
+        "www.sellee.ai",
         "www.carousell.ai"
       ],
       "connector": {
