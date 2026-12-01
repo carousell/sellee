@@ -10,6 +10,7 @@ from sellee.engines import hosts
 
 BASES = (
     "https://heysellee.com/checkout",
+    "https://www.heysellee.com/checkout",
     "https://www.sellee.ai/checkout",
     "https://www.carousell.ai/checkout",
 )
@@ -61,7 +62,7 @@ def test_checkout_carveout_on_the_older_www_hosts(url, expected, host) -> None:
         ("https://heysellee.com/checkout/abc123?listing_id=xyz", True),
         ("https://heysellee.com@evil.com/checkout/x", False),  # userinfo trick
         ("https://heysellee.com.scam.site/checkout/x", False),  # subdomain lookalike
-        ("https://www.heysellee.com/checkout/x", False),  # the site is the apex host, not www.
+        ("https://www.heysellee.com/checkout/x", True),  # www. serves the site too
         ("http://heysellee.com/checkout/x", False),  # not https
         ("https://xn--heyselle-x.com/checkout/x", False),  # punycode
         ("https://heysellee.com/pay/x", False),  # wrong path

@@ -54,10 +54,11 @@ POLICED_PAGES_PER_HOUR_CEILING = 60
 POLICED_PAGES_PER_DAY_CEILING = 400
 
 
-# Production's web bases. heysellee.com is the site; links on www.sellee.ai and www.carousell.ai
-# are still accepted. Remove an entry when its host retires.
+# Production's web bases. heysellee.com is the site (www. serves it too); links on
+# www.sellee.ai and www.carousell.ai are still accepted. Remove an entry when its host retires.
 PRODUCTION_WEB_BASES = (
     "https://heysellee.com",
+    "https://www.heysellee.com",
     "https://www.sellee.ai",
     "https://www.carousell.ai",
 )

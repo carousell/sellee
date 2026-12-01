@@ -193,7 +193,6 @@ def test_checkout_link_on_either_production_web_host_is_accepted(make_ctx, store
     [
         "https://heysellee.com.evil.com/checkout/x",
         "https://heysellee.com@evil.com/checkout/x",
-        "https://www.heysellee.com/checkout/x",
         "http://heysellee.com/checkout/x",
         "https://heysellee.com/checkoutx/x",
         "https://www.sellee.ai.evil.com/checkout/x",
@@ -391,7 +390,6 @@ def test_signin_link_on_either_production_web_host_is_accepted(make_ctx, store) 
     [
         "https://heysellee.com.evil.com/signin?promote=tok",
         "https://heysellee.com@evil.com/signin?promote=tok",
-        "https://www.heysellee.com/signin?promote=tok",
         "https://heysellee.com/signinfoo?promote=tok",
         "https://www.sellee.ai.evil.com/signin?promote=tok",
         "https://www.sellee.ai@evil.com/signin?promote=tok",

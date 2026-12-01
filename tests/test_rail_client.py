@@ -309,7 +309,6 @@ def test_the_default_config_builds_pages_on_heysellee_and_still_accepts_the_olde
     [
         "https://heysellee.com.evil.com/listing/1",
         "https://heysellee.com@evil.com/listing/1",
-        "https://www.heysellee.com/listing/1",
         "http://heysellee.com/listing/1",
         "https://www.sellee.ai.evil.com/listing/1",
         "https://www.sellee.ai@evil.com/listing/1",

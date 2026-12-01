@@ -45,7 +45,7 @@ def test_display_name_known_and_fallback() -> None:
 def test_carousell_ai_entry_shape() -> None:
     entry = marketplaces.get_marketplace("carousell-ai")
     assert entry["listing_url"]["host"] == "heysellee.com"
-    assert entry["also_hosts"] == ["www.sellee.ai", "www.carousell.ai"]
+    assert entry["also_hosts"] == ["www.heysellee.com", "www.sellee.ai", "www.carousell.ai"]
     assert entry["connector"]["type"] == "mcp"
 
 

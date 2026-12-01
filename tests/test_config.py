@@ -401,6 +401,7 @@ def test_a_production_web_base_accepts_every_production_base(web_base) -> None:
     assert accepted_web_bases(web_base) == PRODUCTION_WEB_BASES
     assert PRODUCTION_WEB_BASES == (
         "https://heysellee.com",
+        "https://www.heysellee.com",
         "https://www.sellee.ai",
         "https://www.carousell.ai",
     )
@@ -416,7 +417,6 @@ def test_a_production_web_base_accepts_every_production_base(web_base) -> None:
         ("http://127.0.0.1:9999/", "http://127.0.0.1:9999"),
         ("https://shop.example.com", "https://shop.example.com"),
         ("http://www.carousell.ai", "http://www.carousell.ai"),
-        ("https://www.heysellee.com", "https://www.heysellee.com"),
     ],
 )
 def test_any_other_web_base_accepts_only_itself(web_base, expected) -> None:
@@ -426,6 +426,7 @@ def test_any_other_web_base_accepts_only_itself(web_base, expected) -> None:
 def test_checkout_bases_are_the_checkout_page_on_each_accepted_base() -> None:
     assert checkout_bases("https://www.carousell.ai") == (
         "https://heysellee.com/checkout",
+        "https://www.heysellee.com/checkout",
         "https://www.sellee.ai/checkout",
         "https://www.carousell.ai/checkout",
     )

@@ -69,6 +69,7 @@
         "*": "heysellee.com"
       },
       "also_hosts": [
+        "www.heysellee.com",
         "www.sellee.ai",
         "www.carousell.ai"
       ],
