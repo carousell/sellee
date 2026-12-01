@@ -8,7 +8,12 @@ import pytest
 from sellee import marketplaces
 from sellee.engines import hosts
 
-BASES = ("https://www.carousell.ai/checkout", "https://www.sellee.ai/checkout")
+BASES = (
+    "https://heysellee.com/checkout",
+    "https://www.heysellee.com/checkout",
+    "https://www.sellee.ai/checkout",
+    "https://www.carousell.ai/checkout",
+)
 
 
 @pytest.fixture
@@ -46,8 +51,27 @@ def test_marketplace_match_is_boundary_exact(allowlist) -> None:
         ("https://www.{host}:8080/checkout/x", False),  # odd port
     ],
 )
-def test_checkout_carveout(url, expected, host) -> None:
+def test_checkout_carveout_on_the_older_www_hosts(url, expected, host) -> None:
     assert hosts.is_checkout_link(url.format(host=host), BASES) is expected
+
+
+@pytest.mark.parametrize(
+    "url,expected",
+    [
+        ("https://heysellee.com/checkout/abc123", True),
+        ("https://heysellee.com/checkout/abc123?listing_id=xyz", True),
+        ("https://heysellee.com@evil.com/checkout/x", False),  # userinfo trick
+        ("https://heysellee.com.scam.site/checkout/x", False),  # subdomain lookalike
+        ("https://www.heysellee.com/checkout/x", True),  # www. serves the site too
+        ("http://heysellee.com/checkout/x", False),  # not https
+        ("https://xn--heyselle-x.com/checkout/x", False),  # punycode
+        ("https://heysellee.com/pay/x", False),  # wrong path
+        ("https://heysellee.com/checkout/", False),  # no sale id
+        ("https://heysellee.com:8080/checkout/x", False),  # odd port
+    ],
+)
+def test_checkout_carveout_on_the_apex_host(url, expected) -> None:
+    assert hosts.is_checkout_link(url, BASES) is expected
 
 
 def test_checkout_base_is_config_derived() -> None:
@@ -56,6 +80,7 @@ def test_checkout_base_is_config_derived() -> None:
     assert hosts.is_checkout_link("https://shop.example.com/checkout/x", shop)
     assert not hosts.is_checkout_link("https://www.carousell.ai/checkout/x", shop)
     assert not hosts.is_checkout_link("https://www.sellee.ai/checkout/x", shop)
+    assert not hosts.is_checkout_link("https://heysellee.com/checkout/x", shop)
 
 
 def test_a_lone_checkout_base_string_is_refused() -> None:
@@ -63,9 +88,11 @@ def test_a_lone_checkout_base_string_is_refused() -> None:
         hosts.is_checkout_link("https://www.carousell.ai/checkout/x", BASES[0])
 
 
-def test_allowlist_has_both_production_web_hosts(allowlist) -> None:
-    assert {"carousell.ai", "sellee.ai"} <= allowlist
+def test_allowlist_has_every_production_web_host(allowlist) -> None:
+    assert {"heysellee.com", "carousell.ai", "sellee.ai"} <= allowlist
+    assert hosts.host_is_marketplace("heysellee.com", allowlist)
     assert hosts.host_is_marketplace("www.sellee.ai", allowlist)
+    assert not hosts.host_is_marketplace("heysellee.com.scam.site", allowlist)
     assert not hosts.host_is_marketplace("www.sellee.ai.scam.site", allowlist)
 
 

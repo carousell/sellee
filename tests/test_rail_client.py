@@ -266,9 +266,14 @@ class _Page:
 
 
 @pytest.mark.parametrize(
-    "url", ["https://www.carousell.ai/listing/1-lamp", "https://www.sellee.ai/listing/1-lamp"]
+    "url",
+    [
+        "https://heysellee.com/listing/1-lamp",
+        "https://www.carousell.ai/listing/1-lamp",
+        "https://www.sellee.ai/listing/1-lamp",
+    ],
 )
-def test_verify_accepts_a_listing_on_either_production_web_host(monkeypatch, url) -> None:
+def test_verify_accepts_a_listing_on_any_production_web_host(monkeypatch, url) -> None:
     fetched = []
 
     def urlopen(req, timeout):
@@ -283,7 +288,7 @@ def test_verify_accepts_a_listing_on_either_production_web_host(monkeypatch, url
     assert fetched == [url]
 
 
-def test_the_default_config_builds_pages_on_sellee_ai_and_still_accepts_carousell_ai(
+def test_the_default_config_builds_pages_on_heysellee_and_still_accepts_the_older_hosts(
     monkeypatch,
 ) -> None:
     monkeypatch.setattr("sellee.rail.client.urllib.request.urlopen", lambda req, timeout: _Page())
@@ -293,21 +298,25 @@ def test_the_default_config_builds_pages_on_sellee_ai_and_still_accepts_carousel
         api_key="k",
         web_base_url=cfg.carousell_ai_web_base_url,
     )
-    assert client.item_policy_url() == "https://www.sellee.ai/item-policy"
-    assert client.listing_url("L1") == "https://www.sellee.ai/listing/L1"
+    assert client.item_policy_url() == "https://www.heysellee.com/item-policy"
+    assert client.listing_url("L1") == "https://www.heysellee.com/listing/L1"
     client.verify_listing_url("https://www.carousell.ai/listing/1-lamp")
+    client.verify_listing_url("https://www.sellee.ai/listing/1-lamp")
 
 
 @pytest.mark.parametrize(
     "url",
     [
+        "https://heysellee.com.evil.com/listing/1",
+        "https://heysellee.com@evil.com/listing/1",
+        "http://heysellee.com/listing/1",
         "https://www.sellee.ai.evil.com/listing/1",
         "https://www.sellee.ai@evil.com/listing/1",
         "https://sellee.ai/listing/1",
         "http://www.sellee.ai/listing/1",
     ],
 )
-def test_verify_rejects_lookalikes_of_the_new_host(monkeypatch, url) -> None:
+def test_verify_rejects_lookalikes_of_a_production_host(monkeypatch, url) -> None:
     def urlopen(req, timeout):
         raise AssertionError("a lookalike must be refused before any fetch")
 
@@ -321,7 +330,11 @@ def test_verify_rejects_lookalikes_of_the_new_host(monkeypatch, url) -> None:
 
 def test_verify_on_a_staging_base_rejects_production_listings(fake_rail) -> None:
     _, base = fake_rail
-    for url in ("https://www.carousell.ai/listing/1", "https://www.sellee.ai/listing/1"):
+    for url in (
+        "https://heysellee.com/listing/1",
+        "https://www.carousell.ai/listing/1",
+        "https://www.sellee.ai/listing/1",
+    ):
         with pytest.raises(RailToolError, match="not under"):
             _client(base).verify_listing_url(url)
 
