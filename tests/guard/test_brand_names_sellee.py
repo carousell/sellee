@@ -1,5 +1,5 @@
-"""Copy names the marketplace Sellee, and a carousell.ai host appears only where it is still
-accepted.
+"""Copy names the marketplace Sellee, and a carousell.ai or www.heysellee.com host appears only
+where it is accepted as an extra host.
 
 The marketplace was called carousell.ai and is called Sellee now. Two rules follow:
 
@@ -8,9 +8,9 @@ The marketplace was called carousell.ai and is called Sellee now. Two rules foll
   marketplace's display name. `carousell-ai` (the market id), relay addresses like
   `seller@inbox.carousell.ai`, and lookalike hosts like `carousell.ai.scam.site` are not the word.
 - **Pages are on www.sellee.ai.** Links are built from the configured web base, so no string
-  literal names a carousell.ai page host, except the entry in `config.PRODUCTION_WEB_BASES` that
-  keeps old links accepted. In the marketplace registry, carousell.ai appears only in the rail's
-  `also_hosts`, which the scam allowlist reads.
+  literal names a carousell.ai or www.heysellee.com page host, except the entries in
+  `config.PRODUCTION_WEB_BASES` that keep those links accepted. In the marketplace registry, they
+  appear only in the rail's `also_hosts`, which the scam allowlist reads.
 
 Literals only, never docstrings or comments: comments describe code, and tests that check old
 links are still accepted have to name the old host.
@@ -33,9 +33,10 @@ REGISTRY = SRC / "data" / "marketplaces.json"
 # "carousell.ai" as a word, in any case, a sentence's closing period included: not part of a host,
 # an address or an id.
 BRAND_WORD = re.compile(r"(?i)(?<![\w.@/-])carousell\.ai(?![\w@/-]|\.\w)")
-# A carousell.ai page or API host.
+# A carousell.ai page or API host, or the www.heysellee.com page host.
 PAGE_HOST = re.compile(
     r"(?i)(www\.|api\.)?carousell\.ai/|(www|api)\.carousell\.ai|://carousell\.ai"
+    r"|www\.heysellee\.com"
 )
 
 # HTML comments, JS block comments, and JS line comments (a `//` that starts a line or follows
@@ -121,7 +122,7 @@ def test_no_display_name_says_carousell_ai() -> None:
     assert [name for name in names if BRAND_WORD.search(name)] == []
 
 
-def test_only_production_web_bases_names_a_carousell_ai_host() -> None:
+def test_only_production_web_bases_names_an_extra_host() -> None:
     allowed = _production_web_bases_literals()
     offenders = [
         f"{path.relative_to(SRC)}:{node.lineno} — {value!r}"
@@ -129,17 +130,15 @@ def test_only_production_web_bases_names_a_carousell_ai_host() -> None:
         for node, value in _literals(path)
         if PAGE_HOST.search(value) and (path, node.lineno, value) not in allowed
     ]
-    assert offenders == [], "carousell.ai hosts outside PRODUCTION_WEB_BASES:\n" + "\n".join(
-        offenders
-    )
+    assert offenders == [], "extra hosts outside PRODUCTION_WEB_BASES:\n" + "\n".join(offenders)
 
 
-def test_the_registry_names_carousell_ai_only_as_the_rails_extra_host() -> None:
+def test_the_registry_names_extra_hosts_only_as_the_rails_also_hosts() -> None:
     offenders = []
     for entry in json.loads(REGISTRY.read_text())["marketplaces"]:
         rest = dict(entry)
         if entry["id"] == marketplaces.RAIL:
             rest.pop("also_hosts", None)
-        if re.search(r"(?i)carousell\.ai", json.dumps(rest)):
+        if re.search(r"(?i)carousell\.ai|heysellee\.com", json.dumps(rest)):
             offenders.append(entry["id"])
     assert offenders == []

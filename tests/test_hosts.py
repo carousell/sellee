@@ -8,7 +8,11 @@ import pytest
 from sellee import marketplaces
 from sellee.engines import hosts
 
-BASES = ("https://www.carousell.ai/checkout", "https://www.sellee.ai/checkout")
+BASES = (
+    "https://www.carousell.ai/checkout",
+    "https://www.sellee.ai/checkout",
+    "https://www.heysellee.com/checkout",
+)
 
 
 @pytest.fixture
@@ -30,7 +34,7 @@ def test_marketplace_match_is_boundary_exact(allowlist) -> None:
     assert not hosts.host_is_marketplace("", allowlist)
 
 
-@pytest.mark.parametrize("host", ["carousell.ai", "sellee.ai"])
+@pytest.mark.parametrize("host", ["carousell.ai", "sellee.ai", "heysellee.com"])
 @pytest.mark.parametrize(
     "url,expected",
     [
@@ -56,6 +60,7 @@ def test_checkout_base_is_config_derived() -> None:
     assert hosts.is_checkout_link("https://shop.example.com/checkout/x", shop)
     assert not hosts.is_checkout_link("https://www.carousell.ai/checkout/x", shop)
     assert not hosts.is_checkout_link("https://www.sellee.ai/checkout/x", shop)
+    assert not hosts.is_checkout_link("https://www.heysellee.com/checkout/x", shop)
 
 
 def test_a_lone_checkout_base_string_is_refused() -> None:
@@ -63,10 +68,12 @@ def test_a_lone_checkout_base_string_is_refused() -> None:
         hosts.is_checkout_link("https://www.carousell.ai/checkout/x", BASES[0])
 
 
-def test_allowlist_has_both_production_web_hosts(allowlist) -> None:
-    assert {"carousell.ai", "sellee.ai"} <= allowlist
+def test_allowlist_has_every_production_web_host(allowlist) -> None:
+    assert {"carousell.ai", "sellee.ai", "heysellee.com"} <= allowlist
     assert hosts.host_is_marketplace("www.sellee.ai", allowlist)
+    assert hosts.host_is_marketplace("www.heysellee.com", allowlist)
     assert not hosts.host_is_marketplace("www.sellee.ai.scam.site", allowlist)
+    assert not hosts.host_is_marketplace("www.heysellee.com.scam.site", allowlist)
 
 
 def test_extract_links_scheme_bare_and_dedup() -> None:
