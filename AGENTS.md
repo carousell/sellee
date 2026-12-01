@@ -244,8 +244,9 @@ context, so a reference it cannot resolve is worse than nothing. Two more:
 ## The marketplace is called Sellee
 
 Copy names Sellee, never carousell.ai. Page links are built from the configured
-web base. carousell.ai is accepted as a host only in `PRODUCTION_WEB_BASES` and
-the rail's `also_hosts`. `tests/guard/test_brand_names_sellee.py` enforces it.
+web base (heysellee.com in production). The older hosts, www.sellee.ai and
+www.carousell.ai, are accepted only in `PRODUCTION_WEB_BASES` and the rail's
+`also_hosts`. `tests/guard/test_brand_names_sellee.py` enforces it.
 
 ## Version control
 
