@@ -887,7 +887,13 @@ class _Handler(BaseHTTPRequestHandler):
 
         if self._attended_body() is None:
             return
-        enabled = settings.publish_markets(self._app.store)
+        store = self._app.store
+        enabled = settings.publish_markets(store)
+        # Inbox-only adapters also need the browser, even if they cannot publish.
+        drivable = set(market_adapters.drivable_markets())
+        needs_browser_server = any(
+            market in drivable for market in settings.connected_markets(store)
+        )
         # The *reason* travels with the answer: "Chrome isn't running" and "a pass is using the
         # browser" both stop a probe, but a reader told the first while watching Chrome run a
         # publish learns to distrust the report.
@@ -905,7 +911,15 @@ class _Handler(BaseHTTPRequestHandler):
                     results.append({"market": market, "state": "unknown", "detail": str(exc)})
                     continue
                 results.append({"market": market, "state": state})
-        self._send_json(200, {"enabled": enabled, "blocked": blocked, "markets": results})
+        self._send_json(
+            200,
+            {
+                "enabled": enabled,
+                "blocked": blocked,
+                "markets": results,
+                "needs_browser_server": needs_browser_server,
+            },
+        )
 
     def _market_adapter(self, market):
         """The adapter for a market id, or None once this has replied with why there isn't one."""
