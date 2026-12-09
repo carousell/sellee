@@ -577,6 +577,27 @@ def test_market_logins_filters_to_what_is_still_publishable(
     assert body["enabled"] == []
 
 
+@pytest.mark.parametrize("connected, expected", [([], False), (["carousell"], True)])
+def test_market_logins_reports_browser_need_even_without_a_publish_recipe(
+    server, store, browser, monkeypatch, connected, expected
+) -> None:
+    from tests.conftest import seed_setting
+
+    from sellee.browser import markets as market_adapters
+
+    # An adapter can handle an inbox without a publishing recipe.
+    monkeypatch.setattr(market_adapters, "publishable_markets", lambda _region: [])
+    store.set_seller_config_section("basics", {"region": "SG"})
+    seed_setting(store, "connected_markets", connected)
+
+    status, body = _call(server, "POST", "/control/market-logins", body={})
+
+    assert status == 200
+    assert body["enabled"] == []
+    assert body["needs_browser_server"] is expected
+    assert browser.visited == []
+
+
 def test_a_login_read_never_opens_a_window_when_chrome_is_closed(
     server, store, browser, monkeypatch
 ) -> None:
