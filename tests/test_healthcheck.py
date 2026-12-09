@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import os
 
-from sellee import healthcheck, secrets, supervisor
+import pytest
+
+from sellee import cli, healthcheck, secrets, supervisor
 from sellee.config import Config
 from sellee.installer import checks
 
@@ -189,6 +191,63 @@ def test_the_rail_key_is_reported_by_presence_never_by_value() -> None:
 # --- the whole report --------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    "needs_server, key_present, expected_exit, expected_line",
+    [
+        (False, True, 0, "not needed"),
+        (True, True, 1, "npx is not reachable"),
+        (None, True, 1, "npx is not reachable"),
+        (False, False, 1, "not needed"),
+    ],
+    ids=["api-only", "browser", "old-daemon", "missing-marketplace-key"],
+)
+def test_healthcheck_only_skips_npx_when_the_daemon_confirms_it_is_not_needed(
+    container,
+    xdg_tmp,
+    tmp_path,
+    monkeypatch,
+    capsys,
+    needs_server,
+    key_present,
+    expected_exit,
+    expected_line,
+) -> None:
+    from sellee import control
+
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    monkeypatch.setattr(secrets, "read_mcp_token", lambda: "fake-token")
+    monkeypatch.setattr(
+        secrets, "read_carousell_ai_api_key", lambda: "fake-key" if key_present else None
+    )
+    monkeypatch.setattr(healthcheck, "_daemon_probe", lambda _platform: checks.ok("daemon", "up"))
+    monkeypatch.setattr(
+        healthcheck, "_channel_probe", lambda _platform: checks.ok("channel", "connected")
+    )
+    monkeypatch.setattr(healthcheck, "_harness_probe", lambda _cfg: checks.ok("harness", "ready"))
+    monkeypatch.setattr(healthcheck, "_clock_probe", lambda _cfg: checks.ok("clock", "agrees"))
+
+    calls = []
+
+    def market_logins(_port, _token, route, _payload):
+        calls.append(route)
+        response = {"enabled": [], "blocked": "Chrome isn't running", "markets": []}
+        if needs_server is not None:
+            response["needs_browser_server"] = needs_server
+        return 200, response
+
+    monkeypatch.setattr(control, "post", market_logins)
+
+    # Enter through the actual CLI parser and keep selector and PATH resolution live.
+    actual_exit = cli.main(["sellee", "healthcheck"])
+    output = capsys.readouterr().out
+    assert calls == ["/control/market-logins"]
+    assert actual_exit == expected_exit, output
+    assert f"browser server: {expected_line}" in output
+    assert ("All good." in output) == (expected_exit == 0)
+    if not key_present:
+        assert "Sellee marketplace key: missing" in output
+
+
 def test_a_probe_that_explodes_becomes_a_line_not_the_end_of_the_report(monkeypatch) -> None:
     def explode(_platform=None):
         raise RuntimeError("launchctl vanished")
@@ -231,7 +290,7 @@ def test_the_browser_check_says_unknown_rather_than_none_when_the_daemon_is_down
         raise control.DaemonUnreachable("connection refused")
 
     monkeypatch.setattr(control, "post", refuse)
-    result = healthcheck._browser_probe(Config())
+    result, _ = healthcheck._browser_probe(Config())
     assert result.status == checks.WARN
     assert "isn't answering" in result.detail
 
@@ -282,7 +341,7 @@ def test_a_block_that_is_not_chrome_keeps_the_standing_answer(container, xdg_tmp
             {"enabled": ["carousell"], "blocked": "a pass is using the browser", "markets": []},
         ),
     )
-    result = healthcheck._browser_probe(Config())
+    result, _ = healthcheck._browser_probe(Config())
     assert "Nothing to do" in result.fix
 
 
