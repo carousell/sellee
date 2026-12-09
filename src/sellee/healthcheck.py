@@ -207,27 +207,33 @@ def _channel_probe(platform=None) -> checks.Check:
     return channel_check(bound=status.channel_bound, adapter=status.channel_adapter)
 
 
-def _browser_probe(cfg) -> checks.Check:
+def _browser_probe(cfg) -> tuple[checks.Check, bool]:
     """Which marketplaces are enabled, and how each one's login looks — asked of the daemon.
 
     Both halves come from there because both need the store: which markets the seller enabled,
     and whether Chrome was already up (the daemon declines to probe when it was not, rather than
-    opening a window for a status read).
+    opening a window for a status read). The second answer is whether to check the browser
+    server; keep checking if the daemon cannot explicitly say that it isn't needed.
     """
     token = secrets.read_mcp_token()
     if not token:
-        return _browser_unknown("the daemon has never run here")
+        return _browser_unknown("the daemon has never run here"), True
     try:
         status, answer = control.post(cfg.http_port, token, "/control/market-logins", {})
     except control.DaemonUnreachable:
-        return _browser_unknown("the daemon isn't answering")
+        return _browser_unknown("the daemon isn't answering"), True
     if status != 200:
-        return _browser_unknown(f"the daemon refused the read ({answer.get('error', status)})")
-    return browser_check(
-        enabled=answer.get("enabled") or [],
-        blocked=answer.get("blocked") or "",
-        states=answer.get("markets") or [],
-        blocked_fix=_chrome_blocked_fix(cfg, answer.get("blocked") or ""),
+        return _browser_unknown(
+            f"the daemon refused the read ({answer.get('error', status)})"
+        ), True
+    return (
+        browser_check(
+            enabled=answer.get("enabled") or [],
+            blocked=answer.get("blocked") or "",
+            states=answer.get("markets") or [],
+            blocked_fix=_chrome_blocked_fix(cfg, answer.get("blocked") or ""),
+        ),
+        answer.get("needs_browser_server") is not False,
     )
 
 
@@ -253,13 +259,15 @@ def _browser_unknown(reason: str) -> checks.Check:
     return checks.warn("browser", f"not checked — {reason}")
 
 
-def _browser_server_probe(cfg) -> checks.Check:
+def _browser_server_probe(cfg, *, needed: bool = True) -> checks.Check:
     """Resolve the server command's binary under the recorded fragment plus the supervised default —
     the same PATH the job definition carries, asked of nothing but the filesystem.
 
     In a container there is no fragment to record and no job definition to carry it: node was
     installed into the image, so the image's own PATH is both the worker's PATH and the answer.
     """
+    if not needed:
+        return checks.ok("browser server", "not needed — no browser marketplace connected")
     command = cfg.playwright_mcp_cmd or browser_client.default_command(
         browser_client.cdp_endpoint(chrome.resolve_port(cfg.chrome_cdp_port))
     )
@@ -309,11 +317,20 @@ def run_checks(platform=None) -> list:
     one question that cannot be wrong on a machine they are sitting at.
     """
     cfg = config.load()
+    needs_browser_server = True
+
+    def browser_probe() -> checks.Check:
+        nonlocal needs_browser_server
+        result, needs_browser_server = _browser_probe(cfg)
+        return result
+
     results = [
         checks.fail_open("daemon", lambda: _daemon_probe(platform)),
         checks.fail_open("channel", lambda: _channel_probe(platform)),
-        checks.fail_open("browser", lambda: _browser_probe(cfg)),
-        checks.fail_open("browser server", lambda: _browser_server_probe(cfg)),
+        checks.fail_open("browser", browser_probe),
+        checks.fail_open(
+            "browser server", lambda: _browser_server_probe(cfg, needed=needs_browser_server)
+        ),
         checks.fail_open("harness", lambda: _harness_probe(cfg)),
         checks.fail_open("Sellee marketplace key", _rail_key_probe),
     ]
