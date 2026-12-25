@@ -7,7 +7,7 @@ The marketplace was called carousell.ai and is called Sellee now. Two rules foll
   string literals in the package, the skills, the buyer simulator's visible text, and each
   marketplace's display name. `carousell-ai` (the market id), relay addresses like
   `seller@inbox.carousell.ai`, and lookalike hosts like `carousell.ai.scam.site` are not the word.
-- **Pages are on www.sellee.ai.** Links are built from the configured web base, so no string
+- **Pages are on heysellee.com.** Links are built from the configured web base, so no string
   literal names a carousell.ai page host, except the entry in `config.PRODUCTION_WEB_BASES` that
   keeps old links accepted. In the marketplace registry, carousell.ai appears only in the rail's
   `also_hosts`, which the scam allowlist reads.
