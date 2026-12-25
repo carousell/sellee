@@ -223,7 +223,7 @@ def test_the_page_is_served_when_enabled(bus, store, enabled, xdg_tmp):
 
 def test_the_page_is_given_every_checkout_base(bus, store, enabled, xdg_tmp):
     """The page makes a checkout link clickable only under one of these, so a production config
-    hands it both production hosts."""
+    hands it every production host."""
     server = _server(bus, store, config=Config())
     try:
         status, raw = _get(server, f"/control/sim-items?token={_ATTENDED}")
@@ -232,6 +232,7 @@ def test_the_page_is_given_every_checkout_base(bus, store, enabled, xdg_tmp):
     assert status == 200
     assert json.loads(raw)["checkout_bases"] == [
         "https://www.sellee.ai/checkout",
+        "https://www.heysellee.com/checkout",
         "https://www.carousell.ai/checkout",
     ]
 

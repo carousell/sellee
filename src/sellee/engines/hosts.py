@@ -9,9 +9,10 @@ The match is boundary-exact: a host matches a marketplace only when it equals th
 subdomain of it, so facebook.com.scam.site and carousell-pay.net both fail. The checkout carve-out
 recognises the single inbound link the agent may open — a genuine Sellee checkout link —
 keyed on the config-derived checkout bases, rejecting every lookalike (userinfo tricks,
-subdomains, punycode, wrong scheme/port/path). In production there are two:
-www.sellee.ai/checkout and www.carousell.ai/checkout, because links on the carousell.ai host are
-still accepted until it retires. Anywhere else the configured base is the only one.
+subdomains, punycode, wrong scheme/port/path). In production there are three:
+www.sellee.ai/checkout, www.heysellee.com/checkout and www.carousell.ai/checkout, because the site
+is moving to heysellee.com and carousell.ai links are accepted until that host retires. Anywhere
+else the configured base is the only one.
 
 Network-free by construction: URLs are parsed with pure string ops, never urllib — an engine must
 never be able to open a socket.
